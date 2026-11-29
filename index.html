@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>聴音弁字・もぐら叩きチャレンジ</title>
+    <title>听音辨字 · 打地鼠挑战</title>
     <style>
-        * { box-sizing: border-box; user-select: none; font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Microsoft YaHei', sans-serif; }
+        * { box-sizing: border-box; user-select: none; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; }
         body { min-height: 100vh; margin: 0; background-color: #f0f4f8; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .game-container { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 800px; width: 100%; }
         
-        /* 标题区域排版 */
         .header { text-align: center; margin-bottom: 25px; }
         .header h1 { color: #333; margin: 0 0 10px 0; font-size: 32px; font-weight: bold; }
         .header .subtitle { color: #666; margin: 0; font-size: 16px; line-height: 1.5; }
@@ -17,7 +16,6 @@
         
         .game-board { background: #e6f4d7; border: 4px solid #c8e6c9; border-radius: 16px; padding: 20px; position: relative; margin-bottom: 20px; display: flex; flex-direction: column; }
         
-        /* 提示栏 */
         .audio-prompt {
             text-align: center;
             font-size: 38px; 
@@ -55,7 +53,7 @@
             margin-top: 80px; 
         }
 
-        /* --- 无牙可爱灰鼠 --- */
+        /* --- 可爱的无牙灰鼠 --- */
         .mole { 
             position: absolute; 
             bottom: 10px; 
@@ -72,10 +70,7 @@
             justify-content: center;
         }
         
-        .mole.active { 
-            transform: translateY(15px); 
-            opacity: 1; 
-        }
+        .mole.active { transform: translateY(15px); opacity: 1; }
 
         .mole::before {
             content: '';
@@ -103,56 +98,23 @@
             z-index: -1;
         }
 
-        .eye {
-            position: absolute;
-            top: 20px;
-            width: 10px;
-            height: 12px;
-            background: #212121;
-            border-radius: 50%;
-        }
+        .eye { position: absolute; top: 20px; width: 10px; height: 12px; background: #212121; border-radius: 50%; }
         .eye.left { left: 15px; }
         .eye.right { right: 15px; }
-        
-        .eye::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 4px;
-            height: 4px;
-            background: white;
-            border-radius: 50%;
-        }
+        .eye::after { content: ''; position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; background: white; border-radius: 50%; }
 
-        .nose {
-            position: absolute;
-            top: 36px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 12px;
-            height: 8px;
-            background: #f48fb1;
-            border-radius: 50%;
-        }
+        .nose { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); width: 12px; height: 8px; background: #f48fb1; border-radius: 50%; }
 
-        .word {
-            position: absolute;
-            bottom: 2px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #424242;
-        }
+        .word { position: absolute; bottom: 2px; font-size: 24px; font-weight: bold; color: #424242; }
 
         .controls { display: flex; justify-content: center; margin-top: 15px; }
         .btn { background: #ff7043; color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 0 #d84315; transition: 0.1s; }
         .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #d84315; }
         .btn:disabled { background: #ccc; box-shadow: 0 6px 0 #aaa; cursor: not-allowed; transform: translateY(6px); }
         
-        /* 计分板日语化 */
         .score-board { display: flex; justify-content: space-around; font-size: 20px; font-weight: bold; color: #333; margin-bottom: 15px; }
         
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 18px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 18px; font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
         .toast.show { opacity: 1; }
 
         @media (max-width: 600px) {
@@ -172,26 +134,25 @@
 
     <div class="game-container">
         <div class="header">
-            <h1>聴音弁字・もぐら叩きチャレンジ</h1>
+            <h1>听音辨字 · 打地鼠挑战</h1>
             <p class="subtitle">
-                玩法：听读音，点出对应的汉字地鼠。<br>
-                遊び方：音を聞いて、正しい漢字のもぐらを叩いてください。<br>
+                玩法：听读音（或看拼音大字），点出对应的汉字地鼠。<br>
                 听到 <b>rù</b> 敲「入」，听到 <b>lù</b> 敲「路」。
             </p>
         </div>
 
         <div class="score-board">
-            <div>スコア: <span id="score">0</span></div>
-            <div>残り時間: <span id="time">60</span>s</div>
+            <div>得分: <span id="score">0</span></div>
+            <div>剩余时间: <span id="time">60</span>s</div>
         </div>
 
         <div class="game-board" id="gameBoard">
-            <div class="audio-prompt" id="promptText">スタートをクリック</div>
+            <div class="audio-prompt" id="promptText">点击开始游戏</div>
             <div class="holes-grid" id="grid"></div>
         </div>
 
         <div class="controls">
-            <button class="btn" id="startBtn">▶ ゲームスタート</button>
+            <button class="btn" id="startBtn">▶ 点击开始游戏</button>
         </div>
     </div>
 
@@ -219,7 +180,7 @@
         const promptText = document.getElementById('promptText');
         const toastEl = document.getElementById('toast');
 
-        // 【核心语音方案：调用百度TTS接口，真人在线发音】
+        // 百度在线真发音
         function speakText(text) {
             if (!text) return;
             const url = `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=3&source=web`;
@@ -229,7 +190,7 @@
             });
         }
 
-        // 敲击音效
+        // 纯代码敲击音效
         let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
@@ -320,10 +281,8 @@
             const wordList = WORDS[randomType];
             currentTarget = wordList[Math.floor(Math.random() * wordList.length)];
 
-            // 日文提示语
-            promptText.textContent = `叩く音: ${currentTarget.pinyin}`;
+            promptText.textContent = `请打: ${currentTarget.pinyin}`;
             playPromptBeep();
-            
             speakText(currentTarget.pinyin);
 
             let spawnList = [{ ...currentTarget, isTarget: true }];
@@ -353,7 +312,7 @@
 
             turnTimeout = setTimeout(() => {
                 if (gameActive) {
-                    showToast(`時間切れ！正解は: ${currentTarget.pinyin} (${currentTarget.char})`);
+                    showToast(`时间到！正确是: ${currentTarget.pinyin} (${currentTarget.char})`);
                     clearMoles();
                     setTimeout(startTurn, 1000); 
                 }
@@ -384,11 +343,9 @@
                 score += 10;
                 scoreEl.textContent = score;
                 playHitSound(true); 
-                
                 speakText(moleData.pinyin);
                 
-                // 日语正确提示
-                showToast(`✅ 正解！「${moleData.char}」 +10点`);
+                showToast(`✅ 正确！你打中了: ${moleData.char} +10分`);
                 clearTimeout(turnTimeout);
                 clearMoles();
                 setTimeout(startTurn, 1500);
@@ -396,8 +353,7 @@
                 score = Math.max(0, score - 5);
                 scoreEl.textContent = score;
                 playHitSound(false); 
-                // 日语错误提示
-                showToast(`❌ 間違い！叩いたのは ${moleData.pinyin} です。正解は ${currentTarget.pinyin}`);
+                showToast(`❌ 错啦！你打的是 ${moleData.pinyin}，目标是 ${currentTarget.pinyin}`);
                 moleEl.classList.remove('active');
                 activeMoles[holeIndex] = null; 
             }
@@ -413,7 +369,7 @@
             timeEl.textContent = timeLeft;
             gameActive = true;
             startBtn.disabled = true;
-            startBtn.textContent = 'プレイ中...';
+            startBtn.textContent = '游戏进行中...';
 
             timerInterval = setInterval(() => {
                 timeLeft--;
@@ -429,10 +385,10 @@
             clearInterval(timerInterval);
             clearTimeout(turnTimeout);
             clearMoles();
-            promptText.textContent = "ゲーム終了！";
+            promptText.textContent = "游戏结束！";
             startBtn.disabled = false;
-            startBtn.textContent = '🔄 もう一度プレイ';
-            showToast(`ゲーム終了！最終スコア: ${score} 点`);
+            startBtn.textContent = '🔄 再玩一次';
+            showToast(`游戏结束，最终得分: ${score} 分！`);
         }
 
         function showToast(msg) {
