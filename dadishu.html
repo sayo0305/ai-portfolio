@@ -7,17 +7,35 @@
     <style>
         * { box-sizing: border-box; user-select: none; font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Microsoft YaHei', sans-serif; }
         body { min-height: 100vh; margin: 0; background-color: #f0f4f8; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .game-container { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 800px; width: 100%; }
+        .game-container { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 800px; width: 100%; position: relative; }
         
-        /* 标题区域排版 */
         .header { text-align: center; margin-bottom: 25px; }
         .header h1 { color: #333; margin: 0 0 10px 0; font-size: 32px; font-weight: bold; }
         .header .subtitle { color: #666; margin: 0; font-size: 16px; line-height: 1.5; }
         .header .subtitle b { color: #d84315; }
+
+        /* 悬浮的喇叭按钮 */
+        .float-speak {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff7043;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: 0.1s;
+            display: none; /* 默认隐藏，游戏开始后显示 */
+            z-index: 50;
+        }
+        .float-speak:active { transform: scale(0.9); }
         
         .game-board { background: #e6f4d7; border: 4px solid #c8e6c9; border-radius: 16px; padding: 20px; position: relative; margin-bottom: 20px; display: flex; flex-direction: column; }
         
-        /* 提示栏 */
         .audio-prompt {
             text-align: center;
             font-size: 38px; 
@@ -55,7 +73,6 @@
             margin-top: 80px; 
         }
 
-        /* --- 无牙可爱灰鼠 --- */
         .mole { 
             position: absolute; 
             bottom: 10px; 
@@ -149,7 +166,6 @@
         .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #d84315; }
         .btn:disabled { background: #ccc; box-shadow: 0 6px 0 #aaa; cursor: not-allowed; transform: translateY(6px); }
         
-        /* 计分板日语化 */
         .score-board { display: flex; justify-content: space-around; font-size: 20px; font-weight: bold; color: #333; margin-bottom: 15px; }
         
         .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 18px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
@@ -158,6 +174,7 @@
         @media (max-width: 600px) {
             .header h1 { font-size: 24px; }
             .header .subtitle { font-size: 14px; }
+            .float-speak { width: 40px; height: 40px; font-size: 20px; top: 15px; right: 15px; }
             .mole { width: 65px; height: 70px; }
             .eye { top: 16px; width: 8px; height: 10px; }
             .eye.left { left: 10px; }
@@ -171,6 +188,9 @@
 <body>
 
     <div class="game-container">
+        <!-- 手机可用的悬浮发音按钮 -->
+        <button id="floatSpeakBtn" class="float-speak" title="再听一次">🔊</button>
+
         <div class="header">
             <h1>聴音弁字・もぐら叩きチャレンジ</h1>
             <p class="subtitle">
@@ -218,18 +238,29 @@
         const timeEl = document.getElementById('time');
         const promptText = document.getElementById('promptText');
         const toastEl = document.getElementById('toast');
+        const floatSpeakBtn = document.getElementById('floatSpeakBtn');
 
-        // 【核心语音方案：调用百度TTS接口，真人在线发音】
+        // ==========================================
+        // 🌟 核心语音机制：使用系统原生 TTS 引擎
+        // 这是手机端最稳定、绝对不会被静音的方式
+        // ==========================================
         function speakText(text) {
             if (!text) return;
-            const url = `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=3&source=web`;
-            const audio = new Audio(url);
-            audio.play().catch(e => {
-                console.log("在线发音被浏览器拦截或网络异常", e);
-            });
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 停止当前正在播放的语音
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN'; // 设定为中文发音
+                utterance.rate = 0.9; // 语速稍微放慢一点，听得更清
+                window.speechSynthesis.speak(utterance);
+            } else {
+                // 如果极端情况下手机不支持（极其少见），用百度接口兜底
+                const url = `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=3&source=web`;
+                const audio = new Audio(url);
+                audio.play().catch(e => console.log(e));
+            }
         }
 
-        // 敲击音效
+        // 敲击音效（纯代码生成，不依赖网络）
         let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
@@ -320,10 +351,11 @@
             const wordList = WORDS[randomType];
             currentTarget = wordList[Math.floor(Math.random() * wordList.length)];
 
-            // 日文提示语
+            // 屏幕上显示拼音提示，弥补没声音的缺憾
             promptText.textContent = `叩く音: ${currentTarget.pinyin}`;
-            playPromptBeep();
+            playPromptBeep(); // 发出“滴滴滴”的物理提示音
             
+            // 自动读一遍题目（手机上如果没声音，用户可以点右上角喇叭）
             speakText(currentTarget.pinyin);
 
             let spawnList = [{ ...currentTarget, isTarget: true }];
@@ -385,9 +417,9 @@
                 scoreEl.textContent = score;
                 playHitSound(true); 
                 
+                // 打中后读出该字的拼音
                 speakText(moleData.pinyin);
                 
-                // 日语正确提示
                 showToast(`✅ 正解！「${moleData.char}」 +10点`);
                 clearTimeout(turnTimeout);
                 clearMoles();
@@ -396,7 +428,6 @@
                 score = Math.max(0, score - 5);
                 scoreEl.textContent = score;
                 playHitSound(false); 
-                // 日语错误提示
                 showToast(`❌ 間違い！叩いたのは ${moleData.pinyin} です。正解は ${currentTarget.pinyin}`);
                 moleEl.classList.remove('active');
                 activeMoles[holeIndex] = null; 
@@ -405,8 +436,17 @@
 
         function startGame() {
             if (gameActive) return;
+            
+            // 必须在用户点击开始按钮时，激活声音系统
             initAudio(); 
             
+            // 激活语音引擎（重要：苹果手机必须在点击事件里唤醒一次）
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance('');
+                window.speechSynthesis.speak(u);
+            }
+
             score = 0;
             timeLeft = 60;
             scoreEl.textContent = score;
@@ -414,6 +454,9 @@
             gameActive = true;
             startBtn.disabled = true;
             startBtn.textContent = 'プレイ中...';
+            
+            // 显示喇叭按钮
+            floatSpeakBtn.style.display = 'block';
 
             timerInterval = setInterval(() => {
                 timeLeft--;
@@ -432,6 +475,7 @@
             promptText.textContent = "ゲーム終了！";
             startBtn.disabled = false;
             startBtn.textContent = '🔄 もう一度プレイ';
+            floatSpeakBtn.style.display = 'none';
             showToast(`ゲーム終了！最終スコア: ${score} 点`);
         }
 
@@ -442,6 +486,14 @@
         }
 
         startBtn.addEventListener('click', startGame);
+        
+        // 绑定右上角喇叭按钮：点击重听当前拼音
+        floatSpeakBtn.addEventListener('click', () => {
+            if (gameActive && currentTarget) {
+                speakText(currentTarget.pinyin);
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', initGrid);
     </script>
 </body>
