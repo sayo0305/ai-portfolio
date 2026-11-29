@@ -13,41 +13,22 @@
         .header h1 { color: #333; margin: 0 0 10px 0; font-size: 32px; font-weight: bold; }
         .header .subtitle { color: #666; margin: 0; font-size: 16px; line-height: 1.5; }
         .header .subtitle b { color: #d84315; }
-
-        /* 悬浮的喇叭按钮（备用） */
-        .float-speak {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #ff7043;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            font-size: 24px;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            transition: 0.1s;
-            display: none; 
-            z-index: 50;
-        }
-        .float-speak:active { transform: scale(0.9); }
         
         .game-board { background: #e6f4d7; border: 4px solid #c8e6c9; border-radius: 16px; padding: 20px; position: relative; margin-bottom: 20px; display: flex; flex-direction: column; }
         
         .audio-prompt {
             text-align: center;
-            font-size: 38px; 
+            font-size: 42px; 
             font-weight: bold;
             color: #d84315;
             margin-bottom: 10px;
-            height: 60px;
+            height: 70px;
             display: flex;
             align-items: center;
             justify-content: center;
             letter-spacing: 2px;
             z-index: 20;
+            text-shadow: 2px 2px 0 #fff;
         }
 
         .holes-grid { 
@@ -89,77 +70,18 @@
             justify-content: center;
         }
         
-        .mole.active { 
-            transform: translateY(15px); 
-            opacity: 1; 
-        }
+        .mole.active { transform: translateY(15px); opacity: 1; }
+        .mole::before { content: ''; position: absolute; top: -8px; left: -10px; width: 25px; height: 25px; background: #bdbdbd; border-radius: 50%; box-shadow: 60px 0 0 #bdbdbd; z-index: -1; }
+        .mole::after { content: ''; position: absolute; top: -3px; left: -5px; width: 15px; height: 15px; background: #f48fb1; border-radius: 50%; box-shadow: 60px 0 0 #f48fb1; z-index: -1; }
 
-        .mole::before {
-            content: '';
-            position: absolute;
-            top: -8px;
-            left: -10px;
-            width: 25px;
-            height: 25px;
-            background: #bdbdbd;
-            border-radius: 50%;
-            box-shadow: 60px 0 0 #bdbdbd; 
-            z-index: -1;
-        }
-        
-        .mole::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -5px;
-            width: 15px;
-            height: 15px;
-            background: #f48fb1;
-            border-radius: 50%;
-            box-shadow: 60px 0 0 #f48fb1; 
-            z-index: -1;
-        }
-
-        .eye {
-            position: absolute;
-            top: 20px;
-            width: 10px;
-            height: 12px;
-            background: #212121;
-            border-radius: 50%;
-        }
+        .eye { position: absolute; top: 20px; width: 10px; height: 12px; background: #212121; border-radius: 50%; }
         .eye.left { left: 15px; }
         .eye.right { right: 15px; }
-        
-        .eye::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 4px;
-            height: 4px;
-            background: white;
-            border-radius: 50%;
-        }
+        .eye::after { content: ''; position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; background: white; border-radius: 50%; }
 
-        .nose {
-            position: absolute;
-            top: 36px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 12px;
-            height: 8px;
-            background: #f48fb1;
-            border-radius: 50%;
-        }
+        .nose { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); width: 12px; height: 8px; background: #f48fb1; border-radius: 50%; }
 
-        .word {
-            position: absolute;
-            bottom: 2px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #424242;
-        }
+        .word { position: absolute; bottom: 2px; font-size: 24px; font-weight: bold; color: #424242; }
 
         .controls { display: flex; justify-content: center; margin-top: 15px; }
         .btn { background: #ff7043; color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 0 #d84315; transition: 0.1s; }
@@ -168,13 +90,12 @@
         
         .score-board { display: flex; justify-content: space-around; font-size: 20px; font-weight: bold; color: #333; margin-bottom: 15px; }
         
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 18px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 15px 30px; border-radius: 20px; font-size: 24px; font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
         .toast.show { opacity: 1; }
 
         @media (max-width: 600px) {
             .header h1 { font-size: 24px; }
             .header .subtitle { font-size: 14px; }
-            .float-speak { width: 40px; height: 40px; font-size: 20px; top: 15px; right: 15px; }
             .mole { width: 65px; height: 70px; }
             .eye { top: 16px; width: 8px; height: 10px; }
             .eye.left { left: 10px; }
@@ -182,14 +103,13 @@
             .nose { top: 30px; width: 10px; height: 6px; }
             .word { font-size: 18px; }
             .hole { margin-top: 70px; max-width: 90px;}
+            .audio-prompt { font-size: 32px; }
         }
     </style>
 </head>
 <body>
 
     <div class="game-container">
-        <button id="floatSpeakBtn" class="float-speak" title="再听一次">🔊</button>
-
         <div class="header">
             <h1>聴音弁字・もぐら叩きチャレンジ</h1>
             <p class="subtitle">
@@ -237,22 +157,10 @@
         const timeEl = document.getElementById('time');
         const promptText = document.getElementById('promptText');
         const toastEl = document.getElementById('toast');
-        const floatSpeakBtn = document.getElementById('floatSpeakBtn');
 
         // ==========================================
-        // 🌟 核心语音方案：调用百度TTS接口，真人在线发音
-        // 100% 兼容电脑和手机，只要连着网就行
+        // 🎵 纯代码生成音效引擎：不需要网，绝对不会被浏览器拦截
         // ==========================================
-        function speakText(text) {
-            if (!text) return;
-            const url = `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=3&source=web`;
-            const audio = new Audio(url);
-            audio.play().catch(e => {
-                console.log("在线发音被拦截或网络异常", e);
-            });
-        }
-
-        // 敲击音效（纯代码生成，不依赖网络）
         let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
@@ -262,6 +170,7 @@
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         }
 
+        // 播放“滴滴滴”提示音代表题目来了
         function playPromptBeep() {
             if (!audioCtx) return;
             const osc = audioCtx.createOscillator();
@@ -271,14 +180,15 @@
             osc.type = 'sine';
             const now = audioCtx.currentTime;
             osc.frequency.setValueAtTime(800, now);
-            osc.frequency.setValueAtTime(1000, now + 0.1);
-            osc.frequency.setValueAtTime(800, now + 0.2);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.frequency.setValueAtTime(1000, now + 0.15);
+            osc.frequency.setValueAtTime(800, now + 0.3);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
             osc.start(now);
-            osc.stop(now + 0.4);
+            osc.stop(now + 0.5);
         }
 
+        // 敲击音效
         function playHitSound(isCorrect) {
             if (!audioCtx) return;
             const osc = audioCtx.createOscillator();
@@ -316,10 +226,8 @@
                 eyeL.className = 'eye left';
                 const eyeR = document.createElement('div');
                 eyeR.className = 'eye right';
-                
                 const nose = document.createElement('div');
                 nose.className = 'nose';
-                
                 const word = document.createElement('div');
                 word.className = 'word';
 
@@ -343,11 +251,11 @@
             const wordList = WORDS[randomType];
             currentTarget = wordList[Math.floor(Math.random() * wordList.length)];
 
-            promptText.textContent = `叩く音: ${currentTarget.pinyin}`;
-            playPromptBeep();
+            // 屏幕上显示拼音大字
+            promptText.textContent = `请打: ${currentTarget.pinyin}`;
             
-            // 自动播放题目发音
-            speakText(currentTarget.pinyin);
+            // 播放提示音
+            playPromptBeep();
 
             let spawnList = [{ ...currentTarget, isTarget: true }];
             const allWords = [...WORDS.r, ...WORDS.l];
@@ -376,7 +284,7 @@
 
             turnTimeout = setTimeout(() => {
                 if (gameActive) {
-                    showToast(`時間切れ！正解は: ${currentTarget.pinyin} (${currentTarget.char})`);
+                    showToast(`時間切れ！正解は: ${currentTarget.pinyin}`);
                     clearMoles();
                     setTimeout(startTurn, 1000); 
                 }
@@ -408,10 +316,8 @@
                 scoreEl.textContent = score;
                 playHitSound(true); 
                 
-                // 打中后朗读该字
-                speakText(moleData.pinyin);
-                
-                showToast(`✅ 正解！「${moleData.char}」 +10点`);
+                // 屏幕上弹出巨大的拼音反馈
+                showToast(`✅ 正解！ ${moleData.pinyin} +10点`);
                 clearTimeout(turnTimeout);
                 clearMoles();
                 setTimeout(startTurn, 1500);
@@ -419,7 +325,7 @@
                 score = Math.max(0, score - 5);
                 scoreEl.textContent = score;
                 playHitSound(false); 
-                showToast(`❌ 間違い！叩いたのは ${moleData.pinyin} です。正解は ${currentTarget.pinyin}`);
+                showToast(`❌ 間違い！正解は ${currentTarget.pinyin}`);
                 moleEl.classList.remove('active');
                 activeMoles[holeIndex] = null; 
             }
@@ -428,7 +334,7 @@
         function startGame() {
             if (gameActive) return;
             
-            // 激活音频环境
+            // 【极其重要】必须在用户点击时激活 AudioContext，否则浏览器会静音
             initAudio(); 
             
             score = 0;
@@ -438,8 +344,6 @@
             gameActive = true;
             startBtn.disabled = true;
             startBtn.textContent = 'プレイ中...';
-            
-            floatSpeakBtn.style.display = 'block';
 
             timerInterval = setInterval(() => {
                 timeLeft--;
@@ -455,10 +359,9 @@
             clearInterval(timerInterval);
             clearTimeout(turnTimeout);
             clearMoles();
-            promptText.textContent = "ゲーム終了！";
+            promptText.textContent = "游戏结束！";
             startBtn.disabled = false;
             startBtn.textContent = '🔄 もう一度プレイ';
-            floatSpeakBtn.style.display = 'none';
             showToast(`ゲーム終了！最終スコア: ${score} 点`);
         }
 
@@ -469,13 +372,6 @@
         }
 
         startBtn.addEventListener('click', startGame);
-        
-        floatSpeakBtn.addEventListener('click', () => {
-            if (gameActive && currentTarget) {
-                speakText(currentTarget.pinyin);
-            }
-        });
-
         window.addEventListener('DOMContentLoaded', initGrid);
     </script>
 </body>
