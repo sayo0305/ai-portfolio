@@ -9,6 +9,7 @@
         body { min-height: 100vh; margin: 0; background-color: #f0f4f8; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .game-container { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 800px; width: 100%; }
         
+        /* 标题区域排版 */
         .header { text-align: center; margin-bottom: 25px; }
         .header h1 { color: #333; margin: 0 0 10px 0; font-size: 32px; font-weight: bold; }
         .header .subtitle { color: #666; margin: 0; font-size: 16px; line-height: 1.5; }
@@ -16,6 +17,7 @@
         
         .game-board { background: #e6f4d7; border: 4px solid #c8e6c9; border-radius: 16px; padding: 20px; position: relative; margin-bottom: 20px; display: flex; flex-direction: column; }
         
+        /* 提示栏 */
         .audio-prompt {
             text-align: center;
             font-size: 38px; 
@@ -53,6 +55,7 @@
             margin-top: 80px; 
         }
 
+        /* --- 无牙可爱灰鼠 --- */
         .mole { 
             position: absolute; 
             bottom: 10px; 
@@ -146,6 +149,7 @@
         .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #d84315; }
         .btn:disabled { background: #ccc; box-shadow: 0 6px 0 #aaa; cursor: not-allowed; transform: translateY(6px); }
         
+        /* 计分板日语化 */
         .score-board { display: flex; justify-content: space-around; font-size: 20px; font-weight: bold; color: #333; margin-bottom: 15px; }
         
         .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 18px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100; }
@@ -215,9 +219,7 @@
         const promptText = document.getElementById('promptText');
         const toastEl = document.getElementById('toast');
 
-        // ==========================================
-        // 🌟 核心语音方案：调用百度TTS接口，真人在线发音
-        // ==========================================
+        // 【核心语音方案：调用百度TTS接口，真人在线发音】
         function speakText(text) {
             if (!text) return;
             const url = `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=3&source=web`;
@@ -227,7 +229,7 @@
             });
         }
 
-        // 敲击音效（纯代码生成）
+        // 敲击音效
         let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
@@ -318,10 +320,10 @@
             const wordList = WORDS[randomType];
             currentTarget = wordList[Math.floor(Math.random() * wordList.length)];
 
+            // 日文提示语
             promptText.textContent = `叩く音: ${currentTarget.pinyin}`;
             playPromptBeep();
             
-            // 自动播放题目发音
             speakText(currentTarget.pinyin);
 
             let spawnList = [{ ...currentTarget, isTarget: true }];
@@ -383,9 +385,9 @@
                 scoreEl.textContent = score;
                 playHitSound(true); 
                 
-                // 打中后朗读该字
                 speakText(moleData.pinyin);
                 
+                // 日语正确提示
                 showToast(`✅ 正解！「${moleData.char}」 +10点`);
                 clearTimeout(turnTimeout);
                 clearMoles();
@@ -394,6 +396,7 @@
                 score = Math.max(0, score - 5);
                 scoreEl.textContent = score;
                 playHitSound(false); 
+                // 日语错误提示
                 showToast(`❌ 間違い！叩いたのは ${moleData.pinyin} です。正解は ${currentTarget.pinyin}`);
                 moleEl.classList.remove('active');
                 activeMoles[holeIndex] = null; 
@@ -402,8 +405,6 @@
 
         function startGame() {
             if (gameActive) return;
-            
-            // 激活音频环境
             initAudio(); 
             
             score = 0;
