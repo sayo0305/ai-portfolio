@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成语接龙·华文小助手</title>
+    <style>
+        /* 修改 1：样式段（改了背景色） */
+        body {
+            background-color: #e0f7fa; /* 清爽的天蓝色 */
+            font-family: 'Microsoft YaHei', sans-serif;
+            text-align: center;
+            padding-top: 50px;
+        }
+        h1 {
+            color: #00695c;
+        }
+        #box {
+            font-size: 2em;
+            color: #004d40;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        input {
+            padding: 10px;
+            font-size: 1.2em;
+            width: 300px;
+            border: 1px solid #b2dfdb;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background-color: #00897b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        button:hover {
+            background-color: #00695c;
+        }
+        #tip {
+            font-size: 1.2em;
+            color: #d32f2f;
+            margin: 20px 0;
+            height: 30px;
+        }
+        #score {
+            font-size: 1.5em;
+            color: #ff8f00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>成语接龙·华文小助手</h1>
+    <!-- 修改 2：结构段（加了游戏说明） -->
+    <p style="color: #666; font-size: 14px;">规则：请输入成语（至少3个字），首字需与上一成语的尾字相同。</p>
+    
+    <div id="box">愚公移山</div>
+    
+    <input id="ans" placeholder="接一个成语（首字= 上一成语尾字）">
+    <button onclick="check()">提交</button>
+    
+    <p id="tip"></p>
+    <p id="score">得分：0</p>
+
+    <script>
+        let last = "山";                  // 待接的尾字
+        let score = 0;                   // 得分
+        let used = ["愚公移山"];          // 已用成语，防重复
+
+        // 修改 3：判定段（放宽到3字 + 加入表情标签）
+        function check() {
+            let w = document.getElementById("ans").value.trim();
+            let tip = document.getElementById("tip");
+            
+            // 第一关：非空
+            if(!w){ 
+                tip.innerText = "🧐 请输入一个成语"; 
+                return; 
+            }
+            // 第二关：长度（从4字改成3字）
+            if(w.length < 3){ 
+                tip.innerText = "🧐 成语至少3个字哦，请检查"; 
+                return; 
+            }
+            // 第三关：去重
+            if(used.indexOf(w) >= 0){ 
+                tip.innerText = "🧐 这个成语已经用过啦，换一个"; 
+                return; 
+            }
+            
+            // 核心判定：首字 == 上一成语尾字
+            if(w[0] === last){          
+                score += 10;
+                used.push(w);
+                last = w[w.length - 1];   // 尾字接力
+                
+                // 成功反馈 + 情绪标签（鼓励😊）
+                tip.style.color = "#388e3c";
+                tip.innerText = "😊 答对啦！加10分！下一个成语请以「" + last + "」开头。";
+                document.getElementById("score").innerText = "得分：" + score;
+                document.getElementById("box").innerText = w; // 更新当前成语
+                document.getElementById("ans").value = ""; // 清空输入框
+            } else {
+                // 失败反馈 + 情绪标签（纠错🧐）
+                tip.style.color = "#d32f2f";
+                tip.innerText = "🧐 ✗ 首字应为「" + last + "」";
+            }
+        }
+    </script>
+</body>
+</html>
